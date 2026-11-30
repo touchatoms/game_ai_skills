@@ -1,0 +1,1 @@
+需要接入unity-prefab-parser-mcp工具，工具地址https://github.com/luckynee/unity-prefab-parser-mcp.git
