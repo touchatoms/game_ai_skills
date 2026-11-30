@@ -1,0 +1,67 @@
+{
+  "projectPath": "C:\\Users\\44312\\.codex\\skills\\unity-resource-audit\\tests\\UnityFixture",
+  "scannedAt": "2026-11-26T08:37:02.900Z",
+  "assetCount": 12,
+  "assets": {
+    "0000000000000000f000000000000000": {
+      "name": "Sprites-Default",
+      "type": "Material",
+      "path": "Built-in"
+    },
+    "0000000000000000e000000000000000": {
+      "name": "Default-Material",
+      "type": "Material",
+      "path": "Built-in"
+    },
+    "0000000000000000d000000000000000": {
+      "name": "Default-Diffuse",
+      "type": "Material",
+      "path": "Built-in"
+    },
+    "0000000000000000c000000000000000": {
+      "name": "Default-Skybox",
+      "type": "Material",
+      "path": "Built-in"
+    },
+    "10000000000000000000000000000000": {
+      "name": "Default-Particle",
+      "type": "Material",
+      "path": "Built-in"
+    },
+    "55555555555555555555555555555555": {
+      "name": "UsesTexture",
+      "type": "Prefab",
+      "path": "Fixtures\\UsesTexture.prefab"
+    },
+    "22222222222222222222222222222222": {
+      "name": "Texture",
+      "type": "Material",
+      "path": "Fixtures\\Texture.mat"
+    },
+    "11111111111111111111111111111111": {
+      "name": "Panel",
+      "type": "Prefab",
+      "path": "Fixtures\\Panel.prefab"
+    },
+    "66666666666666666666666666666666": {
+      "name": "Variant",
+      "type": "Prefab",
+      "path": "Fixtures\\Variant.prefab"
+    },
+    "77777777777777777777777777777777": {
+      "name": "FixtureLookup",
+      "type": "MonoScript",
+      "path": "Fixtures\\FixtureLookup.cs"
+    },
+    "33333333333333333333333333333333": {
+      "name": "Duplicate",
+      "type": "Prefab",
+      "path": "Fixtures\\Duplicate.prefab"
+    },
+    "44444444444444444444444444444444": {
+      "name": "BrokenMaterial",
+      "type": "Prefab",
+      "path": "Fixtures\\BrokenMaterial.prefab"
+    }
+  }
+}

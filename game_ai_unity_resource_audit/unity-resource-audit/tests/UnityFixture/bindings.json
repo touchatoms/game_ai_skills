@@ -1,0 +1,46 @@
+[
+  {
+    "code": "Assets/Fixtures/FixtureLookup.cs",
+    "receiver": "root",
+    "line": 6,
+    "resource": "Assets/Fixtures/Panel.prefab",
+    "root_file_id": "1",
+    "mapping_file": "Assets/Fixtures/FixtureLookup.cs",
+    "mapping_line": 3,
+    "api": "Transform.Find",
+    "semantic_reviewed": true
+  },
+  {
+    "code": "Assets/Fixtures/FixtureLookup.cs",
+    "receiver": "root",
+    "line": 7,
+    "resource": "Assets/Fixtures/Panel.prefab",
+    "root_file_id": "1",
+    "mapping_file": "Assets/Fixtures/FixtureLookup.cs",
+    "mapping_line": 3,
+    "api": "Transform.Find",
+    "semantic_reviewed": true
+  },
+  {
+    "code": "Assets/Fixtures/FixtureLookup.cs",
+    "receiver": "root",
+    "line": 8,
+    "resource": "Assets/Fixtures/Panel.prefab",
+    "root_file_id": "1",
+    "mapping_file": "Assets/Fixtures/FixtureLookup.cs",
+    "mapping_line": 3,
+    "api": "Transform.Find",
+    "semantic_reviewed": true
+  },
+  {
+    "code": "Assets/Fixtures/FixtureLookup.cs",
+    "receiver": "root",
+    "line": 9,
+    "resource": "Assets/Fixtures/Panel.prefab",
+    "root_file_id": "1",
+    "mapping_file": "Assets/Fixtures/FixtureLookup.cs",
+    "mapping_line": 3,
+    "api": "Transform.Find",
+    "semantic_reviewed": true
+  }
+]

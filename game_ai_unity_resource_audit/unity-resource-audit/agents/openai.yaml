@@ -1,0 +1,4 @@
+interface:
+  display_name: "Unity 资源检索审查"
+  short_description: "解析 Unity 资源，审核引用缺失与代码组件路径并输出 HTML 报告"
+  default_prompt: "使用 $unity-resource-audit 审核指定 Unity 资源的引用完整性和代码组件查找路径，输出 HTML 报告。"
