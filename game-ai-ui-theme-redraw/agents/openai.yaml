@@ -1,0 +1,4 @@
+interface:
+  display_name: "游戏 UI 主题重绘与切图"
+  short_description: "参考主题效果图逐件 AI 重绘原散图，保留高清母图并导出原尺寸开发资源"
+  default_prompt: "使用 $game-ui-theme-redraw，根据主题效果图和原散图逐件重绘，保留母图并导出开发切图。"
