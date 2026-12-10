@@ -1,5 +1,5 @@
 ---
-name: gameai_h5_project_migration_check
+name: game_ai_h5_project_migration_check
 description: "用于 Cocos Creator H5 游戏跨平台迁移、基于已有项目创建新游戏，以及客户端和 tools_h5 全部迁移相关变更的只读审查与验收。"
 ---
 

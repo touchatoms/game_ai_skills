@@ -1,5 +1,5 @@
 ---
-name: game_ai_branch_history_review
+name: game_ai_review_branch_history
 description: 审查指定基线分支或任意固定分支现存的历史遗留问题、功能缺陷与需求遗漏；适用于单分支审查，不要求合并差异。
 ---
 

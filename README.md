@@ -50,15 +50,14 @@ cp -R game_ai_openspec_apply /path/to/game-project/.claude/skills/
 ### 3. 配置入口名称与依赖
 
 - **功能与 UI 统一入口**：完整安装 `game_ai_openspec_apply` 即可使用方案、UIApply 和联合流程。已有安装升级时更新完整目录，检查本地定制。
-- **单分支历史审查**：仓库目录是 `game_ai_review_branch_history`，调用名为 `game_ai_branch_history_review`。其 `SKILL.md` 明确从 `${CODEX_HOME:-$HOME/.codex}/skills/game_ai_review_shared/WORKFLOW.md` 读取依赖。即使入口放在 `.agents/skills/`，也须把完整的 `game_ai_review_shared` 放到上述位置；不能只放在入口旁边便认为可用。
-- **H5 项目迁移**：仓库目录已改为 `game_ai_h5_project_migration_check`，但 `SKILL.md` 的 `name` 及 `agents/openai.yaml` 的提示仍是 `gameai_h5_project_migration_check`。当前调用沿用旧名；安装到发现目录时也使用旧名以保持一致。
+- **单分支历史审查**：`game_ai_review_branch_history/SKILL.md` 明确从 `${CODEX_HOME:-$HOME/.codex}/skills/game_ai_review_shared/WORKFLOW.md` 读取依赖。即使入口放在 `.agents/skills/`，也须把完整的 `game_ai_review_shared` 放到上述位置；不能只放在入口旁边便认为可用。
 
 **单分支历史审查**（首次安装，目标入口目录尚不存在）
 
 ```bash
 mkdir -p ~/.agents/skills
 mkdir -p "${CODEX_HOME:-$HOME/.codex}/skills"
-cp -R game_ai_review_branch_history ~/.agents/skills/game_ai_branch_history_review
+cp -R game_ai_review_branch_history ~/.agents/skills/
 cp -R game_ai_review_shared "${CODEX_HOME:-$HOME/.codex}/skills/"
 ```
 
@@ -66,7 +65,7 @@ cp -R game_ai_review_shared "${CODEX_HOME:-$HOME/.codex}/skills/"
 
 ```bash
 mkdir -p ~/.agents/skills
-cp -R game_ai_h5_project_migration_check ~/.agents/skills/gameai_h5_project_migration_check
+cp -R game_ai_h5_project_migration_check ~/.agents/skills/
 ```
 
 ### 4. 确认加载并调用

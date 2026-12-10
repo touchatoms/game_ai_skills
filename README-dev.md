@@ -6,8 +6,8 @@
 | --- | --- | --- |
 | 把需求整理成技术方案，或继续制作引擎界面 | [game_ai_openspec_apply](game_ai_openspec_apply/SKILL.md) | 需求文字或文档。制作 UI 时再提供效果图、资源目录、产物路径与名称 |
 | 审查待合入版本，区分新增和历史问题 | [game_ai_review_version_evidence](game_ai_review_version_evidence/SKILL.md) | 目标与基线提交、评审资料、输出目录 |
-| 盘点一个分支当前仍存在的问题 | [game_ai_branch_history_review](game_ai_review_branch_history/SKILL.md) | 被审提交、评审资料、输出目录。安装时一并配置共享包 |
-| 迁移 Cocos Creator H5 项目或检查迁移结果 | [gameai_h5_project_migration_check](game_ai_h5_project_migration_check/SKILL.md) | 指定迁移实施或只读审查，以及对应仓库 |
+| 盘点一个分支当前仍存在的问题 | [game_ai_review_branch_history](game_ai_review_branch_history/SKILL.md) | 被审提交、评审资料、输出目录。安装时一并配置共享包 |
+| 迁移 Cocos Creator H5 项目或检查迁移结果 | [game_ai_h5_project_migration_check](game_ai_h5_project_migration_check/SKILL.md) | 指定迁移实施或只读审查，以及对应仓库 |
 | 排查 Unity 资源引用、缺失材质或脚本节点路径 | [unity-resource-audit](game_ai_unity_resource_audit/unity-resource-audit/SKILL.md) | Unity 工程、Assets 下待查目录、引用检索范围及 unity-prefab-parser MCP |
 
 接收美术交付时，用最终尺寸散图作为 UI 资源，用效果图、坐标清单和复拼预览核对位置与层序。交付包内容见[美术使用说明](README-art.md)。
@@ -86,7 +86,7 @@ Prefab 资源命名：UIActivityWin
 ## 固定分支历史审查
 
 ```text
-使用 $game_ai_branch_history_review，审查指定固定分支现存的问题。
+使用 $game_ai_review_branch_history，审查指定固定分支现存的问题。
 仓库：/path/to/client
 被审分支：master
 被审提交：<完整 SHA>
@@ -98,7 +98,7 @@ Prefab 资源命名：UIActivityWin
 ## H5 项目迁移审查
 
 ```text
-使用 $gameai_h5_project_migration_check，只读审查以下项目的迁移情况。
+使用 $game_ai_h5_project_migration_check，只读审查以下项目的迁移情况。
 目标仓库：/path/to/h5newgame_client_wheel
 审查范围：客户端及 tools_h5 的迁移相关变更
 ```

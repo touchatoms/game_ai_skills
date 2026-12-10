@@ -1,5 +1,5 @@
 ---
-name: game-ui-theme-redraw
+name: game-ai-ui-theme-redraw
 description: 根据指定主题效果图和现有游戏 UI 散图集逐件 AI 重绘，保存单件高清母图，并按原文件名、原尺寸、原目录结构导出可替换的开发切图。适用于同一套大厅或活动 UI 连续制作多个主题。
 ---
 

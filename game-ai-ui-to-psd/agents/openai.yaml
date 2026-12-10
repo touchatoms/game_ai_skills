@@ -1,0 +1,4 @@
+interface:
+  display_name: "game-ai-ui-to-psd"
+  short_description: "将游戏 UI 交付为高清智能对象 PSD 和原尺寸复拼 PSD，并交付两套对应的散图全集"
+  default_prompt: "使用 $game-ai-ui-to-psd，制作高清组件智能对象 PSD 和原尺寸切图复拼 PSD，附上高清散图全集和原尺寸散图全集，分别重开核对，确保两份 PSD 与原效果图显示一致。"

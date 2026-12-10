@@ -1,6 +1,6 @@
 ---
 name: game-ai-ui-component-breakdown
-description: Use this skill when the user wants to break down, isolate, generate, or prompt reusable game UI component assets from a full game UI screen or style, including transparent-background backgrounds, buttons, icons, cards, text boxes, modals, navigation bars, characters, pets, props, frames, labels, decorative effects, and clean individual素材 for compositing, slicing, development handoff, or later UI assembly, especially when they say transparent background, no text, separate components, keep original proportions, or split UI into background/buttons/characters/icons.
+description: Use this skill when the user wants to break down, isolate, generate, or prompt reusable game UI component assets from a full game UI screen or style, including transparent-background backgrounds, buttons, icons, cards, text boxes, modals, navigation bars, progress bars, characters, pets, props, frames, labels, decorative effects, and clean individual素材 for compositing, slicing, development handoff, or later UI assembly, especially when they say transparent background, no text, separate components, keep original proportions, or split UI into background/buttons/characters/icons.
 ---
 
 # 游戏UI组件拆解
@@ -12,7 +12,7 @@ description: Use this skill when the user wants to break down, isolate, generate
 当用户提出类似需求时使用本 Skill：
 
 - 拆解游戏 UI 组件、把 UI 拆成背景/按钮/人物/图标
-- 单独拆背景、按钮、图标、文本框、弹窗、导航栏
+- 单独拆背景、按钮、图标、文本框、弹窗、导航栏、进度条
 - 生成一组单独组件素材、组件单独生成
 - 透明背景、不要文字、边缘干净
 - 保持原比例、原材质、原光影、原位置关系
@@ -20,7 +20,7 @@ description: Use this skill when the user wants to break down, isolate, generate
 
 ## 核心原则
 
-- 每个组件必须单独生成，不要粘连成一整页。
+- 按拆分清单逐件生成。标注为一组的内容可作为一个组件，其余内容沿用单组件拆分规则。
 - 除背景类素材外，默认透明背景。
 - 组件默认不要文字；文本框、按钮、标签只保留形状、材质、描边和装饰。
 - 边缘必须干净，避免残留背景、脏边、半截元素。
@@ -70,6 +70,15 @@ description: Use this skill when the user wants to break down, isolate, generate
 - 默认输出一组核心组件：背景、主按钮、次按钮、弹窗底板、文本框、图标、卡片、底部导航栏、角色、装饰元素。
 - 默认图像质量：高清、干净边缘、适合切图、透明背景。
 - 默认语言约束：不要文字、不要乱码、不要完整界面。
+
+## 颜色标注的拆分范围
+
+同时提供原效果图和拆分标注图时，按标注图识别分组，按无标注的原效果图还原造型、颜色和边缘。手绘圈线、色块和箭头只用于指示范围，出图时去除；沿组件本身的完整轮廓出图，避免按手绘线硬裁。
+
+每个单独标出的区域可以作为一个组件，在清单中列一项、写一条提示词、出一张素材，保留组内元素的相对位置、比例和叠放关系。同色的多个独立圈分别处理。
+大圈中另有小圈时，小圈标出的组件独立出图，外层素材补全其后可见的底板，避免复拼时同一按钮或装饰出现两次。原界面自身的颜色不作为分组依据。
+
+局部有标注时，只对标注区域采用上述分组；其余区域仍按下方各组件规则拆分。整张图没有标注时，沿用原流程。例如「新手好礼」中，仙翁、仙鹤和牌匾可按主视觉大圈合成一件；右上角关闭按钮和倒计时旁的问号各自成件。清单中注明合并内容和另行出图的内圈组件，复拼时对照原效果图检查漏件、重复和残留标记。
 
 ## 拆解策略
 
@@ -127,6 +136,8 @@ description: Use this skill when the user wants to break down, isolate, generate
 ```text
 请将这张游戏UI拆解为一组独立游戏UI组件素材，所有非背景组件都需要透明背景，不要文字，不要完整界面。
 
+有拆分标注图时，每个独立圈选区域可合为一件；内圈单独列出，圈外按常规拆分。用原效果图还原外观，素材中去除标注。
+
 整体要求：
 保持原游戏UI的风格、色调、材质、光影、描边厚度和圆角比例；
 每个组件单独呈现，边缘干净，方便后期合成、开发切图和二次编辑；
@@ -144,6 +155,7 @@ description: Use this skill when the user wants to break down, isolate, generate
 8. 底部导航栏
 9. 角色
 10. 装饰元素
+11. 进度条（参考图中出现时）：空底板、100% 填充条各一张透明 PNG
 
 输出为一组独立素材，高清，边缘干净，风格统一；除背景素材外全部透明背景。
 ```
@@ -157,6 +169,12 @@ description: Use this skill when the user wants to break down, isolate, generate
 按钮：
 - 强调“无文字、空白按钮面、可点击质感、完整描边、高光、阴影、透明背景”。
 - 主按钮更高亮，次按钮饱和度更低，禁用按钮更灰、更少阴影。
+
+进度条（血条、经验条、任务进度等）：
+- 在组件清单中将同一进度条的底板和 bar 分列，为两者分别写提示词、分别出图。记录填充方向、内槽的实际填充起止点和参考图中的进度；无法精确读数时记录可见终点。
+- **底板**：生成 0% 状态的完整空槽，补全被当前 bar 遮住的槽底，保留原有边框、圆角和内边距。底板中不含彩色填充、百分比或数值文字。
+- **bar**：生成 100% 状态的完整填充条，范围从内槽的填充起点到满进度终点。参考图只显示部分进度时，沿填充方向补绘缺失段及末端，保持原有厚度、纹理尺度、渐变、高光与端部造型。bar 单独输出透明 PNG，不含底板、边框或文字。
+- **叠放验收**：将完整 bar 对齐底板，检查满进度时恰好填满有效内槽。再按参考图进度遮罩显示，例如原图为 35% 时只显示 bar 的前 35%，核对可见终点和外观。交付的 bar 始终保留 100% 全长。
 
 卡片/文本框：
 - 强调“内容区域为空、边框完整、留白充足、透明背景、可放置文字和图标”。
