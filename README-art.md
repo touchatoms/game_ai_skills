@@ -5,7 +5,7 @@
 | 从界面效果图拆出按钮、底板、图标等独立素材 | [game-ai-ui-component-breakdown](game-ai-ui-component-breakdown/SKILL.md) |
 | 交付与原效果图显示一致的高清智能对象 PSD 和原尺寸切图复拼 PSD | [game-ai-ui-to-psd](game-ai-ui-to-psd/SKILL.md) |
 | 将现有大厅或活动散图逐件重绘成新主题，导出可替换的开发切图 | [game-ai-ui-theme-redraw](game-ai-ui-theme-redraw/SKILL.md) |
-| 从参考图制作 Spine 动画，或修复已有动作 | [game_ai_spine_animate](game_ai_spine_animate/SKILL.md) |
+| 先验收两份 PSD，再用原尺寸散图制作 Spine 动画，或修复已有动作 | [game_ai_spine_animate](game_ai_spine_animate/SKILL.md) |
 
 首次使用先按[安装与调用](README.md#安装与调用)复制对应目录。制作 PSD 时，把拆图和 PSD 两个 Skill 完整安装在同一级目录。以下示例可直接替换文件路径，在 Codex 中使用。Claude Code 将调用名前的 `$` 换成 `/`。
 
@@ -22,11 +22,12 @@
 
 ```text
 使用 $game-ai-ui-to-psd，将「活动主界面.png」做成两份 PSD。
-第一份用高清散图做嵌入式智能对象，第二份用实际显示尺寸的 PNG 按原位 1:1 拼装。
+AI 生成的高清 PNG 原样留档并嵌入母版，只允许直接等比缩小，禁止脚本改图。
+从同一批原件在空白文档独立核对每个组件，再用原尺寸 PNG 按原位 1:1 复拼。
 分别重开两份 PSD，在原图尺寸下对照「活动主界面.png」，确认显示一致后交付。
 ```
 
-默认交付 `高清智能对象.psd`、`原尺寸切图复拼.psd` 以及两个对应的素材文件夹 `高清散图全集/`、`原尺寸散图全集/`。需要坐标清单或差异图时，可以在请求中注明。已有 PSD 只需导出或校准时，写明文件和起始步骤。
+默认交付 `高清智能对象.psd`、`原尺寸切图复拼.psd` 以及两个对应的素材文件夹 `高清散图全集/`、`原尺寸散图全集/`。原尺寸散图只含经独立核对的 AI 组件。原生文字预览独立存放。要随游戏交付的美术字需提前单独生成高清原件。已有 PSD 继续制作时，提供原始 PNG 和留档清单，按[直缩核对与导出](game-ai-ui-to-psd/references/scripts.md)操作。
 
 ## 按主题效果图逐件重绘大厅散图
 
@@ -41,12 +42,19 @@
 
 ## 制作或修复 Spine 动画
 
-准备参考图、动作描述和目标项目的 Spine Runtime 版本。修复已有动作时，提供现有工程和散图，指出哪个动作、哪个部位出现问题。
+将 `game_ai_spine_animate/`、`game-ai-ui-to-psd/` 和 `game-ai-ui-component-breakdown/` 三个完整目录安装在同一级。准备参考图、动作描述和目标项目的 Spine Runtime 版本。
 
 ```text
 使用 $game_ai_spine_animate，根据「提灯角色.png」制作循环待机。
+严格执行 $game-ai-ui-to-psd 的 6 个步骤，先登记 AI 原件，分别重开两份 PSD 对照原图。
+双 PSD 和两套散图交付后，只用同批原尺寸散图和坐标清单制作 Spine。
+动作中发现提环缺失时，单独用 AI 补出提环，重新完成双 PSD 导出和验收再绑定。交付前复核散图、附件与图集。
 手抬起时提环跟手，灯身随后摆动，流苏最后收稳。目标 Runtime 版本见项目配置。
-请交付透明部件、可导入的骨骼动画 JSON 和动作预览，注明实际验证的编辑器版本。
+请交付两份 PSD、两套散图、可导入的 Spine JSON、配套贴图和动作预览，注明实际验证环境。
 ```
+
+Spine 采用 `原尺寸散图全集/` 和同批解包目录的 `切图坐标.json`。高清原件用于修订。Skill 会记录两份 PSD 各自的对照结果并复核交付文件。缺件、混用不同批次或显示验收未通过时，先修正并复验。刚性分件和自定义绑定的用法见[双 PSD 交接与 Spine 生成](game_ai_spine_animate/references/psd-to-spine.md)。
+
+只改已有动作且不重新交付贴图时，可沿用原工程查看新旧并排预览。新增、替换或重新交付的贴图都须有可核验的 PSD 来源。AI 新图先进入上游高清原件目录，不可直接加入 Spine。
 
 验收时逐帧检查握点、关节接缝和最大摆幅，再按正常速度看跟随节奏与循环首尾。需要原生 `.spine` 文件时，需使用可保存工程的匹配版本编辑器导入并验证。

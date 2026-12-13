@@ -1,4 +1,4 @@
 interface:
   display_name: "game-ai-ui-to-psd"
-  short_description: "将游戏 UI 交付为高清智能对象 PSD 和原尺寸复拼 PSD，并交付两套对应的散图全集"
-  default_prompt: "使用 $game-ai-ui-to-psd，制作高清组件智能对象 PSD 和原尺寸切图复拼 PSD，附上高清散图全集和原尺寸散图全集，分别重开核对，确保两份 PSD 与原效果图显示一致。"
+  short_description: "将 AI 高清原件直接等比缩小，逐件核对后交付双 PSD 和两套散图，禁止脚本改图"
+  default_prompt: "使用 $game-ai-ui-to-psd，原样留存 AI 高清原件，仅用编辑器原生等比缩小生成原尺寸散图，禁止脚本改图，逐件核对并分别验收两份 PSD 后交付。"

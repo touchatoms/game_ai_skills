@@ -1,4 +1,4 @@
 interface:
   display_name: "game_ai_spine_animate"
-  short_description: "从参考图制作可编辑的 Spine 骨骼动画，检查动作衔接与变形。"
-  default_prompt: "使用 $game_ai_spine_animate，根据这张参考图制作可编辑的 Spine 骨骼动画。"
+  short_description: "只用双 PSD 验收后的原尺寸散图制作 Spine，缺件由 AI 补齐后重新导出并核验图集"
+  default_prompt: "使用 $game_ai_spine_animate，严格使用 $game-ai-ui-to-psd 验收交付的原尺寸散图。动画中途缺件时逐件用 AI 生成，重新完成双 PSD 导出与复验后继续绑定，交付前核对散图和图集并播放验收。"
