@@ -1,43 +1,18 @@
-# AGENTS.md
+# AI 协作规则
 
-本项目使用 game-ai-skills 作为团队 AI 协作规范。
+按交付物选择技能，先读本仓库对应的 `SKILL.md` 及所需配套文件。安装时按 [README](README.md) 分岗位处理，只安装所选技能及必要依赖。仅在明确要求旧版时使用 `archived/`。
 
-新增、更新或发布本仓库 Skill 时，按 [贡献固定流程](CONTRIBUTING.md) 执行。
-复用已有分支、PR 和有效验证；Git 写操作以当前会话的明确授权为准。
+## 美术
 
-## Skill 使用规则
+- 拆分 UI 组件用 `game-ai-ui-component-breakdown`，制作双 PSD 和散图用 `game-ai-ui-to-psd`。
+- 按主题重绘散图用 `game-ai-ui-theme-redraw`，制作或修复 Spine 动画用 `game_ai_spine_animate`。
 
-当用户要求“把需求转成 OpenSpec”“生成 proposal / design / specs”“从文档生成技术方案”时，优先使用：
+## 客户端
 
-- game_ai_openspec_apply
+- 需求转 OpenSpec、UIApply 或两者联合执行用 `game_ai_openspec_apply`。
+- 对比版本或审查 MR 用 `game_ai_review_version_evidence`，审查单个分支用 `game_ai_review_branch_history`，后者依赖 `game_ai_review_shared`。
+- H5 项目迁移与审查用 `game_ai_h5_project_migration_check`，Unity 资源审查用 `unity-resource-audit`。
 
-当用户要求“UIApply”“根据设计图制作 Unity、Cocos Creator 或 Cocos2d-lua 界面”“需求方案后继续制作 UI”时，使用：
+## 仓库维护
 
-- game_ai_openspec_apply 的 UIApply 或联合模式
-
-当用户要求“需求分析”“分析活动文档”“拆解需求”时，优先使用：
-
-- gameai_analyze_requirement
-
-当用户要求“生成测试用例”“自测清单”“QA 用例”时，优先使用：
-
-- gameai_testcase_generator
-
-当用户要求“分析捕鱼活动”“强发库”“库存池”“掉落”“捕鱼配置”时，优先使用：
-
-- gameai_analyze_activity
-- gameai_check_config
-
-当用户要求代码审查时：
-
-- Lua / Cocos2d-lua 使用 gameai_code_review_cocos2d_lua
-- Unity C# 使用 gameai_code_review_unity
-- Cocos Creator / Cocos2d 使用 gameai_code_review_cocos_creator
-
-当用户要求“发版检查”“上线前检查”“热更检查”时，使用：
-
-- gameai_check_release
-
-当用户要求“性能分析”“卡顿”“内存”“FPS”“包体”时，使用：
-
-- gameai_check_performance
+新增、更新或发布技能时遵循 [贡献固定流程](README.md#贡献固定流程)，同步对应岗位的安装清单和参考提示词。复用已有分支、PR 和有效验证。Git 写操作以当前会话的明确授权为准。
