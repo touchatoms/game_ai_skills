@@ -18,6 +18,14 @@ description: Use this skill when the user wants to break down, isolate, generate
 - 保持原比例、原材质、原光影、原位置关系
 - 生成适合开发切图或后期合成的素材
 
+## Photoshop 默认静默执行
+
+安装、重装或 Photoshop 升级后，在本技能目录执行 `python3 scripts/photoshop_silent.py --check component`。按本机操作系统、实际运行版本和可用接口检查兼容性。仅发现安装路径时标记待验证，普通拆解仍可使用。
+
+拆解、写提示词和生成 PNG 无需启动 Photoshop。需要用 Photoshop 核对 PNG 能否打开和像素尺寸时，先告知用户，再运行 `python3 scripts/photoshop_silent.py "组件.png"`，仅打开临时副本。输出为版本、宽、高，不代表已验收画面或透明度。制作或验证 PSD 交给同级 `game-ai-ui-to-psd`。
+
+以下规则仅适用于独立 PNG 检查和 `--check component`。PSD 制作与 `--check psd` 按同级 game-ai-ui-to-psd 的进程规则执行。独立组件检查仅连接已在后台运行的单个 Photoshop。检测到 Photoshop 在前台时，暂停本次 Photoshop 步骤，保留进度，立即在对话中提醒一次：“Photoshop 正在前台，已暂停自动操作。请保持 Photoshop 打开，切回 Codex 后回复「继续」，也可以稍后再处理。” 同一次暂停不重复提醒，不主动切窗。用户要求继续后重新检查，确认唯一实例在后台再从暂停处恢复。未运行、无权限或调用失败时停止该步骤并说明原因。禁止自动切窗、模拟输入或改用前台操作。每次调用前检查前台状态，任务中途切回 Photoshop 仍可能遇到忙碌。首次系统授权可能弹窗。
+
 ## 核心原则
 
 - 按拆分清单逐件生成。标注为一组的内容可作为一个组件，其余内容沿用单组件拆分规则。

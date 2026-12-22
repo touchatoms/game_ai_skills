@@ -10,6 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import numpy as np
+import photoshop_verify
 from ai_originals import compare, digest
 from direct_scale import compare_proof, describe, source_set
 from PIL import Image
@@ -86,6 +87,7 @@ SPRITES_DIR = "原尺寸散图全集"
 TEXT_DIR = "原生文字预览"
 SPRITE_PSD = "原尺寸切图复拼.psd"
 PROOF_PSD = "原件直缩核对.psd"
+PHOTOSHOP_DIR = "Photoshop验收"
 
 
 def component_sources(folder, notes):
@@ -116,6 +118,13 @@ def build_sprite_psd(root, manifest):
     doc.save(root / manifest["spritePSD"])
 
 
+def layer_tree(group, level=0):
+    for layer in group:
+        yield [level, layer.kind, layer.visible, layer.name]
+        if layer.is_group():
+            yield from layer_tree(layer, level + 1)
+
+
 def verify_sprite_psd(root, manifest):
     doc = PSDImage.open(checkdir(root, manifest["spritePSD"]))
     entries = manifest["layers"]
@@ -133,9 +142,46 @@ def verify_sprite_psd(root, manifest):
                 pixels.size == image.size and pixels.tobytes() == image.convert("RGBA").tobytes(),
                 "复拼图层像素不符 " + path.name,
             )
+    return list(layer_tree(doc))
 
 
-def diagnostics(report, can, no, psd, ls, files):
+def verify_photoshop(root, manifest, expected):
+    folder = checkdir(root, PHOTOSHOP_DIR)
+    report = checkdir(folder, photoshop_verify.REPORT)
+    check(
+        report.is_file() and digest(report) == manifest.get("photoshopSha256"),
+        "缺少本批 Photoshop 重开记录或报告已变化，请用本地 Photoshop 重新导出",
+    )
+    data = read(report)
+    check(data.get("passed") is True and set(data["files"]) == set(expected), "Photoshop 验证未通过")
+    for key, (path, layers) in expected.items():
+        row = data["files"][key]
+        check(
+            row["version"] and row["file"] == path.name and row["sha256"] == digest(path),
+            f"{path.name} 与 Photoshop 重开记录不符",
+        )
+        check(
+            row["canvas"] == manifest["canvas"] and row["mode"] == "DocumentMode.RGB"
+            and row["depth"] == "BitsPerChannelType.EIGHT",
+            f"Photoshop 重开后画布或颜色模式不符 {path.name}",
+        )
+        actual = row["layers"]
+        check(len(actual) == len(layers),
+              f"Photoshop 重开后图层数不符 {path.name}，预期 {len(layers)}，实际 {len(actual)}")
+        for index, (wanted, found) in enumerate(zip(layers, actual), 1):
+            if wanted != found:
+                raise ValueError(f"Photoshop 重开后图层结构不符 {path.name} "
+                                 f"自底向上第 {index} 项，预期 {wanted}，实际 {found}")
+        preview = checkdir(folder, key + ".png")
+        check(
+            row["preview"] == preview.name and digest(preview) == row["previewSha256"],
+            f"Photoshop 预览与重开记录不符 {path.name}",
+        )
+        photoshop_verify.check_preview(preview, manifest["canvas"])
+    return data["files"]["master"]["version"]
+
+
+def diagnostics(report, can, no, psd, ls, files, version):
     report.mkdir(parents=True, exist_ok=True)
     can.save(report / "坐标复拼.png")
     no.save(report / "隐藏文字.png")
@@ -150,6 +196,7 @@ def diagnostics(report, can, no, psd, ls, files):
     delta = np.abs(compare(can) - compare(ref))
     Image.fromarray(np.minimum(delta * 12, 255).astype("uint8")).save(report / "差异放大12倍.png")
     result = {
+        "photoshopVersion": version,
         "sprites": len(files) - sum(l.kind == "type" for l in ls.values()),
         "visiblePSDLeaves": len(ls),
         "texts": sum(l.kind == "type" for l in ls.values()),
@@ -166,7 +213,7 @@ def check_masters(psd, layers, proof, hashes):
     check(sample_doc.size == psd.size, "独立直缩核对画布不符")
     mapping = describe(layers, hashes)
     compare_proof(layers, mapping, samples, hashes)
-    return mapping
+    return mapping, list(layer_tree(sample_doc))
 
 
 def verify(root, report, source_lock):
@@ -198,8 +245,13 @@ def verify(root, report, source_lock):
     folder = checkdir(root, ORIGINALS_DIR)
     actual = {p.relative_to(folder).as_posix(): digest(p) for p in folder.rglob("*") if p.is_file()}
     compare(hashes, actual, "高清散图全集与 AI 原件")
-    mapping = check_masters(psd, layers, proof, hashes)
-    verify_sprite_psd(root, m)
+    mapping, proof_tree = check_masters(psd, layers, proof, hashes)
+    sprite_tree = verify_sprite_psd(root, m)
+    version = verify_photoshop(root, m, {
+        "master": (master, list(layer_tree(psd))),
+        "proof": (proof, proof_tree),
+        "sprite": (checkdir(root, SPRITE_PSD), sprite_tree),
+    })
     can = Image.new("RGBA", size)
     no = can.copy()
     files = set()
@@ -251,7 +303,7 @@ def verify(root, report, source_lock):
         "验收输出不能写入素材目录",
     )
     check(not report.exists() or not any(report.iterdir()), "请使用新的或空的验收目录")
-    return diagnostics(report, can, no, psd, layers, files)
+    return diagnostics(report, can, no, psd, layers, files, version)
 
 
 def export(p, root, over, components, notes, source_lock, proof):
@@ -266,7 +318,7 @@ def export(p, root, over, components, notes, source_lock, proof):
     check(not root.exists() and not archive.exists() and archive != root, "请使用新的交付目录名称")
     originals = component_sources(folder, notes)
     psd, layers = load(p)
-    mapping = check_masters(psd, layers, proof, hashes)
+    mapping, _ = check_masters(psd, layers, proof, hashes)
     tasks = [(k, l, classify(k, l, over)) for k, l in layers.items()]
     check(
         all(c in CATS and (c == "文字") == (l.kind == "type") for k, l, c in tasks),
@@ -327,6 +379,13 @@ def export(p, root, over, components, notes, source_lock, proof):
             "sourceLockSha256": lock_digest,
         }
         build_sprite_psd(stage, manifest)
+        evidence = stage / PHOTOSHOP_DIR
+        photoshop_verify.validate({
+            "master": stage / p.name,
+            "proof": stage / PROOF_PSD,
+            "sprite": stage / SPRITE_PSD,
+        }, evidence)
+        manifest["photoshopSha256"] = digest(evidence / photoshop_verify.REPORT)
         dump(stage / "切图坐标.json", manifest)
         result = verify(stage, stage / "验收", source_lock)
         temp_archive = Path(tmp) / archive.name

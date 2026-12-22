@@ -1,4 +1,4 @@
 interface:
   display_name: "game-ai-ui-to-psd"
   short_description: "将 AI 高清原件直接等比缩小，逐件核对后交付双 PSD 和两套散图，禁止脚本改图"
-  default_prompt: "使用 $game-ai-ui-to-psd，原样留存 AI 高清原件，仅用编辑器原生等比缩小生成原尺寸散图，禁止脚本改图，逐件核对并分别验收两份 PSD 后交付。"
+  default_prompt: "使用 $game-ai-ui-to-psd，原样留存 AI 高清原件，仅用编辑器原生等比缩小生成原尺寸散图，禁止脚本改图。默认静默调用本机 Photoshop，重开母版、核对稿和复拼版，逐件核对并分别对照两份成品预览后交付。macOS 默认启动或复用同版本第二个专用进程，允许主进程前台工作，绝不回退到主进程。"

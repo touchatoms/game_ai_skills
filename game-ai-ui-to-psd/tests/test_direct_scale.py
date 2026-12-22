@@ -6,6 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from uuid import uuid4
 
 from PIL import Image
@@ -20,6 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from ai_originals import capture, digest, load_lock
 from assemble import layout
 from delivery import export, verify
+from photoshop_stub import simulate_jsx
 from proof import proof
 
 COLOR = (72, 120, 208, 225)
@@ -28,6 +30,9 @@ BOX = (0, 0, 16, 0, 16, 12, 0, 12)
 
 class DirectTest(unittest.TestCase):
     def setUp(self):
+        photoshop = patch("photoshop_verify.run_jsx", side_effect=simulate_jsx)
+        self.jsx = photoshop.start()
+        self.addCleanup(photoshop.stop)
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.dir = Path(tmp.name)
@@ -85,7 +90,13 @@ class DirectTest(unittest.TestCase):
         before = {p: digest(p) for p in (self.png, self.master, self.ref, self.lock)}
         self.run_export()
         verify(self.out, self.dir / "review", self.lock)
+        self.assertEqual(self.jsx.call_count, 3)
         manifest = json.loads((self.out / "切图坐标.json").read_text(encoding="utf-8"))
+        report = self.out / "Photoshop验收/验证.json"
+        self.assertEqual(digest(report), manifest["photoshopSha256"])
+        data = json.loads(report.read_text(encoding="utf-8"))
+        self.assertTrue(data["passed"])
+        self.assertEqual(set(data["files"]), {"master", "proof", "sprite"})
         e = manifest["layers"][0]
         self.assertEqual(e["direct"]["originalSha256"], digest(self.png))
         self.assertEqual(e["direct"]["placement"], [0, 0, 16, 12])
@@ -93,6 +104,28 @@ class DirectTest(unittest.TestCase):
         with Image.open(self.out / e["file"]) as image:
             self.assertEqual(image.tobytes(), bytes(COLOR) * 192)
         self.assertEqual(before, {p: digest(p) for p in before})
+
+    def test_photoshop_refuses_sprite_before_publish(self):
+        def reject_third(script):
+            if self.jsx.call_count == 3:
+                return "ERROR\t27.10.0\topen\t8000\tCannot%20open"
+            return simulate_jsx(script)
+        self.jsx.side_effect = reject_third
+        self.rejected("原尺寸切图复拼.psd.*8000.*Cannot open")
+
+    def test_photoshop_flattens_smart_object(self):
+        self.jsx.side_effect = lambda script: simulate_jsx(script).replace("smartobject", "pixel")
+        self.rejected("图层结构不符")
+
+    def test_photoshop_evidence_changes(self):
+        self.run_export()
+        folder = self.out / "Photoshop验收"
+        (folder / "proof.png").write_bytes(b"corrupt")
+        with self.assertRaisesRegex(ValueError, "预览与重开记录不符"):
+            verify(self.out, self.dir / "review", self.lock)
+        (folder / "验证.json").unlink()
+        with self.assertRaisesRegex(ValueError, "Photoshop 重开记录"):
+            verify(self.out, self.dir / "review", self.lock)
 
     def test_one_color_value(self):
         self.fixture(self.master, fault=(73, 120, 208, 225))

@@ -31,6 +31,15 @@ Codex 用 ~/.agents/skills/，Claude Code 用 ~/.claude/skills/。
 - game_ai_spine_animate（依赖同级 game-ai-ui-to-psd 和 game-ai-ui-component-breakdown）
 先检查同名目录和链接，已有相同版本就复用，遇到本地修改不要覆盖。
 逐项核对 SKILL.md 的 name、配套文件和依赖，检查 AI 是否能发现各入口。
+安装组件拆解时核对 game-ai-ui-component-breakdown/scripts/ 下的 photoshop_silent.py、photoshop_worker.py 和 photoshop_worker.js。
+安装双 PSD 或 Spine 时，检查 game-ai-ui-to-psd/scripts/ 下的 photoshop_verify.py 和
+photoshop_verify.jsx、本机 Photoshop 及自动化环境（macOS 的 osascript 或 Windows 的 PowerShell 和 COM）。
+安装、重装或升级上述美术技能时，在安装根目录执行本机适配检查（Windows 可用 python）。
+仅组件拆解运行 python3 game-ai-ui-component-breakdown/scripts/photoshop_silent.py --check component
+双 PSD 或 Spine 运行 python3 game-ai-ui-component-breakdown/scripts/photoshop_silent.py --check psd
+报告安装路径、版本、实际连接版本和接口检查结果。macOS 的 --check psd 会从已运行的正式版后台启动或复用同版本第二个专用进程，报告两个 PID。主进程可在前台，禁止回退到主进程。
+仅组件检查及 Windows 仍要求唯一后台实例。缺少日常实例、目标在前台或无法调用时保留安装，标明待验证。接口缺失时报告版本和错误。
+仅安装主题重绘时跳过上述 Photoshop 检查。
 报告每项的安装路径、加载情况和缺少的运行环境。只做安装检查，不开始制作素材。
 ```
 
@@ -41,12 +50,12 @@ Codex 用 ~/.agents/skills/，Claude Code 用 ~/.claude/skills/。
 | [按主题逐件重绘](#按主题逐件重绘) | [game-ai-ui-theme-redraw](game-ai-ui-theme-redraw/SKILL.md) | 主题效果图、原散图目录、新的输出目录 |
 | [制作或修复 Spine 动画](#制作或修复-spine-动画) | [game_ai_spine_animate](game_ai_spine_animate/SKILL.md) | 参考图或已有工程、动作要求、目标 Runtime 版本 |
 
-生成新素材需要可用的图像生成工具。主题重绘的导出脚本使用 Pillow。双 PSD 和从参考图新制 Spine 还需 Photoshop 及 [Python 依赖](game-ai-ui-to-psd/references/scripts.md)（Pillow、NumPy、psd-tools 1.27.x）。
+生成新素材需要可用的图像生成工具。主题重绘的导出脚本使用 Pillow。双 PSD 和从参考图新制 Spine 还需本机 Photoshop 及 [Python 依赖](game-ai-ui-to-psd/references/scripts.md)（Pillow、NumPy、psd-tools 1.27.x）。导出时会调用 Photoshop 重开临时副本，验证失败或无法调用时停止出包。
 
 ### 拆分 UI 组件
 
 ```text
-使用 $game-ai-ui-component-breakdown，拆分「签到活动.png」里的领取按钮、奖励底板、金币图标和进度条。
+使用 $game-ai-ui-component-breakdown，拆分「签到活动.png」里的领取按钮、奖励底板、金币图标和进度条。如需 Photoshop 检查组件，默认静默执行，前台占用时暂停并在对话中提醒用户。
 按钮去掉文字，进度条分成完整空槽和 100% 填充条。保留原图的圆角、描边和光照方向。
 每件单独生成透明 PNG，放到「签到组件/」，附组件清单和各自的生成提示词。
 ```
@@ -56,11 +65,12 @@ Codex 用 ~/.agents/skills/，Claude Code 用 ~/.claude/skills/。
 ### 制作双 PSD 和散图
 
 ```text
-使用 $game-ai-ui-to-psd，把「签到活动.png」做成两份 PSD 和两套散图，交付到「签到交付/」。
+使用 $game-ai-ui-to-psd，把「签到活动.png」做成两份 PSD 和两套散图，交付到「签到交付/」。macOS 默认用同版本第二个 Photoshop 进程，用户可在第一个进程继续工作。
 标题“七日签到”单独生成美术字，日期和奖励数量保留为可编辑文字。
 逐件留存 AI 高清原件，嵌入智能对象后只做定位和等比缩小，禁止脚本改图。
 在空白文档独立核对每件的缩放结果，再用原尺寸散图按原位 1:1 复拼。
-分别重开两份 PSD，以 100% 比例对照原图，记录检查结果，验收通过后交付。
+用本机 Photoshop 重开母版、直缩核对稿和复拼版，保存报告与预览。
+将两份成品预览分别以 100% 比例对照原图，记录观察，验收通过后交付。
 ```
 
 | 交付文件 | 用途 |
@@ -69,6 +79,13 @@ Codex 用 ~/.agents/skills/，Claude Code 用 ~/.claude/skills/。
 | `原尺寸切图复拼.psd`、`原尺寸散图全集/` | 核对原位复拼效果，取用实际显示尺寸的 PNG |
 
 原生文字预览单独存放。接续已有 PSD 时，提供原始 PNG 和留档清单，按[直缩核对与导出](game-ai-ui-to-psd/references/scripts.md)检查来源。
+
+只查已有文件能否打开时，可用[单文件验证](game-ai-ui-to-psd/references/scripts.md#本机-photoshop-验证)。
+
+```text
+使用 $game-ai-ui-to-psd，只用本机 Photoshop 验证「母版.psd」能否打开。
+保留原件，输出验证报告。成功时附整屏预览，失败时说明出错文件和原因。
+```
 
 ### 按主题逐件重绘
 
@@ -85,7 +102,7 @@ Codex 用 ~/.agents/skills/，Claude Code 用 ~/.claude/skills/。
 
 ```text
 使用 $game_ai_spine_animate，根据「提灯角色.png」制作循环待机，目标 Spine Runtime 版本见项目配置。
-先按双 PSD 流程完成六步验收和交付，再用同批原尺寸散图和切图坐标绑定。
+先按双 PSD 流程完成六步验收和交付，核实本机 Photoshop 重开记录和预览，再用同批原尺寸散图和切图坐标绑定。
 手抬起时提环跟手，灯身随后摆动，流苏最后收稳。缺件时先补画并重新验收双 PSD。
 检查握点、关节接缝、最大摆幅和循环首尾，交付可导入的 Spine JSON、配套贴图和动作预览，
 注明使用的编辑器或 Runtime 版本和实际播放结果。

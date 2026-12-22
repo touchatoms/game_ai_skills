@@ -40,6 +40,10 @@ def check_review(root, manifest, review_path):
         images.append((base / record["preview"]).resolve())
     if len(set(images)) != 3:
         raise ValueError("需分别保留原效果图和两份 PSD 重开后的独立预览")
+    for key, preview in zip(("master", "sprite"), images[1:]):
+        rendered = root / "Photoshop验收" / (key + ".png")
+        if not rendered.is_file() or digest(preview) != digest(rendered):
+            raise ValueError(f"{key} 缺少本批 Photoshop 重开预览或验收用图已变化")
     for path in images:
         with Image.open(path) as image:
             if list(image.size) != manifest["canvas"]:

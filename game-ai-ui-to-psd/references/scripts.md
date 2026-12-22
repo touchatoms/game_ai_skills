@@ -1,6 +1,32 @@
 # 原件直缩与验收命令
 
-在 `game-ai-ui-to-psd/` 下执行以下示例，`WORK` 指向本轮工作目录。Python 依赖 Pillow、NumPy、psd-tools 1.27.x。Photoshop 使用 8 位 RGB、sRGB、72 ppi，保存兼容性合成预览。以下 JSX 只在新文档中设置智能对象的显示框和原生排版，不能处理图像像素。执行前告知用户，静默调用编辑器，保留用户已打开的文档。
+在 `game-ai-ui-to-psd/` 下执行以下示例，`WORK` 指向本轮工作目录。完整流程依赖 Pillow、NumPy、psd-tools 1.27.x。Photoshop 使用 8 位 RGB、sRGB、72 ppi，保存兼容性合成预览。执行前告知用户，静默调用编辑器，保留用户已打开的文档。
+
+## 本机 Photoshop 验证
+
+先确认依赖目录下的 `scripts/photoshop_silent.py`、`scripts/photoshop_worker.py` 和 `scripts/photoshop_worker.js` 已安装。运行 `python3 ../game-ai-ui-component-breakdown/scripts/photoshop_silent.py --check psd` 检查安装版本、实际版本和 JSX 接口。macOS 的检查与正式任务共用同一路由，必要时会启动第二个进程。检查本身不创建或打开文档。首次可能需要授权自动化。
+
+macOS 使用方式
+
+1. 打开一个日常使用的 Photoshop 正式版，保持正常工作。技能通过 Launch Services 请求同一安装路径的新实例且不激活。它记录系统返回的第二个 PID、两个进程的启动时间、路径和版本。记录与互斥锁位于 `~/Library/Application Support/game-ai-ui-to-psd/`，不随项目复制。只准备指令时用 `--generate-only`，不会启动 Photoshop。
+2. 各步骤会复用已登记的专用进程，按 PID 定向发送 Apple Event。每次派发前检查进程身份、前台状态和空文档条件。主进程在前台不会阻塞。专用进程在前台时切回主进程或 Codex，有文件时由用户保存并关闭专用窗口中的文件，之后回复「继续」。不要在排版过程中切入专用窗口。并发任务被拒绝时等待当前任务结束。
+3. 任务结束后保留专用进程，便于下次复用。若专用进程已退出而主进程仍在，下次调用会新建专用进程。若主进程退出、存在未登记的多实例或身份变化，暂停并核实。请用户先保存工作并自行整理到仅有一个日常实例，再重试。不得自动关闭其他进程、按应用名重试或将任意已有实例设为专用。超时后先检查输出和弹窗，确认执行结束再使用新路径。两个进程共享内存、暂存盘和用户环境，避免同时修改全局首选项。
+4. Windows 沿用唯一后台 Photoshop 的 COM 调用，不支持双进程。若 Photoshop 在前台，暂停并提醒一次。任何平台均不模拟输入或强制切窗。
+
+单独检查已有 PSD 只需 Python、Pillow 和本机 Photoshop。第二个参数必须是新目录。
+
+```sh
+WORK=/path/to/work
+python3 scripts/photoshop_verify.py "$WORK/母版.psd" "$WORK/打开检查"
+```
+
+[验证器](../scripts/photoshop_verify.py)将 PSD 原样复制到唯一临时路径，调用[随附 JSX](../scripts/photoshop_verify.jsx)重开，读取画布与图层，并由 Photoshop 直接另存整屏 PNG。关闭副本时不保存 PSD，恢复原活动文档和对话框设置。成功后查看 `验证.json` 和 `document.png`。失败时退出码非零，报告写入错误原因。只查打开和预览能力时无需准备原件清单。
+
+完整导出由 `delivery.py export` 自动检查三份 PSD，并比对 8 位 RGB、画布及从下到上的图层结构。报告中 `layers` 每行依次记录层级深度、类型、可见性和名称。检查失败时不生成交付目录或 ZIP，按命令输出定位问题。不要通过拼合图层、丢弃智能对象或栅格化文字来绕过验证。
+
+校验包内的 `Photoshop验收/` 保存 `验证.json` 和 `master.png`、`proof.png`、`sprite.png`，分别对应高清母版、直缩核对稿和复拼版。`切图坐标.json` 的 `photoshopSha256` 绑定报告。解包后的 `delivery.py verify` 复核报告、PSD、图层和预览，复用本次验证，无需再次启动 Photoshop。旧包缺少记录时，从留档原件、母版和核对稿重新导出。
+
+维护脚本时运行 `python3 -m unittest discover -s tests`。默认模拟自动化接口。设置环境变量 `RUN_PHOTOSHOP_TESTS=1` 可额外调用本机 Photoshop，确认正常 PSD 能打开、截断文件会被拒绝。
 
 ## 原件留档
 
@@ -40,7 +66,7 @@ python3 scripts/assemble.py "$WORK/layout.json" "$WORK/高清智能对象.psd" "
   --source-lock "$WORK/originals-v1.json"
 ```
 
-在 Photoshop 静默执行生成的 `layout.jsx`，或按相同要求手工置入原件。校对时只调整位置、等比显示比例、顺序和文案。保留母版版本，核对每个智能对象仍是未经重编码的原始 PNG。脚本没有把文件写进智能对象内部的步骤。不要使用脚本生成图案、描边、字形贴图或修改任何素材的像素。
+命令默认生成并静默执行排版指令，无需再次运行 JSX。仅准备指令时加 `--generate-only`，不会调用 Photoshop 或产出 PSD。校对时只调整位置、等比显示比例、顺序和文案。保留母版版本，核对每个智能对象仍是未经重编码的原始 PNG。脚本没有把文件写进智能对象内部的步骤。不要使用脚本生成图案、描边、字形贴图或修改任何素材的像素。
 
 ## 独立直缩核对
 
@@ -51,7 +77,7 @@ python3 scripts/proof.py "$WORK/高清智能对象.psd" "$WORK/直缩核对.psd"
   --source-lock "$WORK/originals-v1.json"
 ```
 
-在与母版相同的 Photoshop 和色彩设置中静默执行 `check.jsx`，得到 `直缩核对.psd`。检查器拒绝与母版共用智能对象标识的图层，即使改过图层名或另存了文件。不要复制母版、把已导出的 PNG 重新置入或把母版图层栅格化充当独立样本。若两次渲染不一致，检查插值、色彩配置与图层设置，按原件重新排版。不得改图消除误差。没有 Photoshop 时，只有等价编辑器能够独立保存含原件、显示框和单层渲染缓存的两份文档且通过同样核验，才可继续。
+命令默认在后台执行核对指令，沿用母版的 Photoshop 和色彩设置。可用 `--generate-only` 仅生成 JSX。默认输出为 `直缩核对.psd`。检查器拒绝与母版共用智能对象标识的图层，即使改过图层名或另存了文件。不要复制母版、把已导出的 PNG 重新置入或把母版图层栅格化充当独立样本。若两次渲染不一致，检查插值、色彩配置与图层设置，按原件重新排版。不得改图消除误差。缺少本机 Photoshop 时可盘点文件，保留待验状态。
 
 ## 导出与独立复核
 

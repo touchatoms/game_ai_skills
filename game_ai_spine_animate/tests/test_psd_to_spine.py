@@ -9,6 +9,7 @@ import unittest
 import zipfile
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 from uuid import uuid4
 
 from PIL import Image
@@ -20,7 +21,11 @@ from psd_tools.psd.linked_layer import LinkedLayer
 from psd_tools.psd.tagged_blocks import TaggedBlocks
 
 SKILL = Path(__file__).resolve().parents[1]
-UPSTREAM = SKILL.parent / "game-ai-ui-to-psd/scripts/delivery.py"
+UPSTREAM = SKILL.parent / "game-ai-ui-to-psd"
+sys.path[:0] = [str(UPSTREAM / "scripts"), str(UPSTREAM / "tests")]
+from delivery import export
+from photoshop_stub import simulate_jsx
+
 PREPARE = SKILL / "scripts/prepare_parts.py"
 LOCK = SKILL / "scripts/lock_sources.py"
 VERIFY = SKILL / "scripts/verify_spine.py"
@@ -64,10 +69,9 @@ def export_fixture(work, icon_color="#112233"):
                    check=True, stdout=subprocess.DEVNULL)
     make_fixture(work, icon_color, proof=True)
     (work / "notes.md").write_text("背景和两个同名测试图层", encoding="utf-8")
-    subprocess.run([sys.executable, UPSTREAM, "export", "master.psd", "package",
-                    "--components", "assets", "--notes", "notes.md",
-                    "--source-lock", "originals.json", "--proof", "proof.psd"], cwd=work,
-                   check=True, stdout=subprocess.DEVNULL)
+    with patch("photoshop_verify.run_jsx", simulate_jsx):
+        export(work / "master.psd", work / "package", {}, work / "assets",
+               work / "notes.md", work / "originals.json", work / "proof.psd")
 
 
 class HandoffTest(unittest.TestCase):
@@ -101,7 +105,7 @@ class HandoffTest(unittest.TestCase):
                                       ("sprite", "原尺寸切图复拼.psd", "原尺寸切图复拼.psd")):
             psd = self.final / filename
             shutil.copyfile(self.root / source, psd)
-            PSDImage.open(psd).topil().save(self.base / f"{key}.png")
+            shutil.copyfile(self.root / "Photoshop验收" / f"{key}.png", self.base / f"{key}.png")
             self.review[key] = {"preview": f"{key}.png", "passed": True, "note": "合成测试数据",
                                 "sha256": hashlib.sha256(psd.read_bytes()).hexdigest()}
         self.rig = {
@@ -162,6 +166,14 @@ class HandoffTest(unittest.TestCase):
     def test_preview_reused(self):
         self.review["master"]["preview"] = self.review["sprite"]["preview"]
         self.invoke(error="独立预览")
+
+    def test_changed_photoshop_preview(self):
+        Image.new("RGBA", (101, 88), "red").save(self.base / "master.png")
+        self.invoke(error="Photoshop 重开预览")
+
+    def test_missing_photoshop_report(self):
+        (self.root / "Photoshop验收/验证.json").unlink()
+        self.invoke(error="Photoshop 重开记录")
 
     def test_stale_delivery(self):
         shutil.copyfile(self.final / "原尺寸切图复拼.psd", self.final / "高清智能对象.psd")

@@ -64,8 +64,16 @@ def write_jsx(config, output, jsx):
         raise ValueError("输出文件扩展名应为 .psd 和 .jsx")
     template = Path(__file__).with_name("place.jsx").read_text(encoding="utf-8")
     args = json.dumps([config, str(output.resolve())], ensure_ascii=True)
+    source = template.rstrip() + ".apply(null," + args + ");\n"
     with jsx.open("x", encoding="utf-8") as f:
-        f.write(template.rstrip() + ".apply(null," + args + ");\n")
+        f.write(source)
+    return source
+
+
+def render(source, output):
+    from photoshop_verify import run_jsx
+    if run_jsx(source) != "SAVED" or not output.is_file() or not output.stat().st_size:
+        raise ValueError("Photoshop 没有确认保存 PSD")
 
 
 if __name__ == "__main__":
@@ -74,12 +82,15 @@ if __name__ == "__main__":
     ap.add_argument("output_psd", type=Path)
     ap.add_argument("jsx", type=Path)
     ap.add_argument("--source-lock", type=Path, required=True)
+    ap.add_argument("--generate-only", action="store_true", help="仅生成 JSX，不调用 Photoshop")
     args = ap.parse_args()
     try:
         folder, hashes, _ = source_set(args.source_lock)
         config = json.loads(args.layout.read_text(encoding="utf-8"))
-        write_jsx(
+        source = write_jsx(
             layout(config, args.layout.resolve().parent, folder, hashes), args.output_psd, args.jsx
         )
+        if not args.generate_only:
+            render(source, args.output_psd)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         ap.error(str(exc))

@@ -1,6 +1,6 @@
 interface:
   display_name: "game-ai-ui-component-breakdown"
   short_description: "拆解游戏UI为可复用透明组件素材"
-  default_prompt: "Use $game-ai-ui-component-breakdown to split a mobile game UI into reusable transparent component asset prompts."
+  default_prompt: "Use $game-ai-ui-component-breakdown to split a mobile game UI into reusable transparent component asset prompts. 如需 Photoshop 检查组件，默认静默执行。Photoshop 在前台时暂停并在对话中提醒用户。"
 policy:
   allow_implicit_invocation: true

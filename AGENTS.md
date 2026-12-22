@@ -4,7 +4,7 @@
 
 ## 美术
 
-- 拆分 UI 组件用 `game-ai-ui-component-breakdown`，制作双 PSD 和散图用 `game-ai-ui-to-psd`。
+- 拆分 UI 组件用 `game-ai-ui-component-breakdown`，制作双 PSD 和散图或调用本机 Photoshop 验证已有 PSD 用 `game-ai-ui-to-psd`。
 - 按主题重绘散图用 `game-ai-ui-theme-redraw`，制作或修复 Spine 动画用 `game_ai_spine_animate`。
 
 ## 客户端

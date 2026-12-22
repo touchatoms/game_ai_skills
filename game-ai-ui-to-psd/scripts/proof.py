@@ -3,7 +3,7 @@
 import argparse
 from pathlib import Path
 
-from assemble import write_jsx
+from assemble import render, write_jsx
 from delivery import load
 from direct_scale import describe, source_set
 
@@ -21,7 +21,7 @@ def proof(master, lock, output, jsx):
         }
         for index, entry in enumerate(images.values())
     ]
-    write_jsx({"canvas": list(doc.size), "layers": entries}, output, jsx)
+    return write_jsx({"canvas": list(doc.size), "layers": entries}, output, jsx)
 
 
 if __name__ == "__main__":
@@ -30,8 +30,11 @@ if __name__ == "__main__":
     ap.add_argument("output_psd", type=Path)
     ap.add_argument("jsx", type=Path)
     ap.add_argument("--source-lock", type=Path, required=True)
+    ap.add_argument("--generate-only", action="store_true", help="仅生成 JSX，不调用 Photoshop")
     args = ap.parse_args()
     try:
-        proof(args.master, args.source_lock, args.output_psd, args.jsx)
+        source = proof(args.master, args.source_lock, args.output_psd, args.jsx)
+        if not args.generate_only:
+            render(source, args.output_psd)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         ap.error(str(exc))

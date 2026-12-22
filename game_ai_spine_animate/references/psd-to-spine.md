@@ -15,7 +15,7 @@ python3 scripts/lock_sources.py "$WORK/ai-v1" "$WORK/originals-v1.json"
 
 ## 步骤 5 和 6 的验收记录
 
-由执行 Skill 的助手在工作目录写 `review.json`。路径相对该 JSON 解析。分别重开两份 PSD，对照原图后记录各自看到的结果。下方为待验模板，替换路径、哈希、观察和结论。每份确认通过后才将对应的 `passed` 改为 `true`。不要复制原图充当预览，不能根据脚本返回值填写视觉结论。
+由执行 Skill 的助手在工作目录写 `review.json`。路径相对该 JSON 解析。引用[本机 Photoshop 验证](../../game-ai-ui-to-psd/references/scripts.md#本机-photoshop-验证)生成的同批预览或其逐字节副本，对照原图后记录各自看到的结果。下方为待验模板，替换路径、哈希、观察和结论。每份确认通过后才将对应的 `passed` 改为 `true`。不要复制原图充当预览，不能根据脚本返回值填写视觉结论。
 
 ```json
 {
@@ -26,13 +26,13 @@ python3 scripts/lock_sources.py "$WORK/ai-v1" "$WORK/originals-v1.json"
   "manifestSha256": "",
   "isolatedNote": "",
   "master": {
-    "preview": "重开高清版.png",
+    "preview": "unpacked/deliver-v1/Photoshop验收/master.png",
     "sha256": "",
     "note": "",
     "passed": false
   },
   "sprite": {
-    "preview": "重开复拼版.png",
+    "preview": "unpacked/deliver-v1/Photoshop验收/sprite.png",
     "sha256": "",
     "note": "",
     "passed": false
