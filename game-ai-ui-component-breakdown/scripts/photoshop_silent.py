@@ -5,6 +5,7 @@ import os
 import plistlib
 from pathlib import Path
 import shutil
+import time
 import subprocess
 import sys
 from tempfile import TemporaryDirectory
@@ -29,13 +30,25 @@ Add-Type -TypeDefinition 'using System; using System.Runtime.InteropServices; pu
 [DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow();
 [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint id);
 }'
-$ps = [Runtime.InteropServices.Marshal]::GetActiveObject('Photoshop.Application')
 $source = [Console]::In.ReadToEnd()
-$apps = @(Get-Process -Name Photoshop)
-[uint32]$front = 0
-if (-not [Focus]::GetWindowThreadProcessId([Focus]::GetForegroundWindow(), [ref]$front) -or
-    $apps.Count -ne 1 -or $front -eq 0) { throw 'Photoshop unavailable' }
-if ($apps[0].Id -eq $front) { throw 'PHOTOSHOP_FOREGROUND Photoshop is in the foreground.' }
+function Confirm-Background {
+    $apps = @(Get-Process -Name Photoshop -ErrorAction SilentlyContinue |
+        Where-Object { -not $_.HasExited })
+    if ($apps.Count -ne 1) { throw 'Expected one live Photoshop instance' }
+    $identity = "$($apps[0].Id):$($apps[0].StartTime.ToFileTimeUtc())"
+    if ($expected -and $identity -ne $expected) { throw 'Photoshop instance changed' }
+    [uint32]$front = 0
+    if (-not [Focus]::GetWindowThreadProcessId([Focus]::GetForegroundWindow(), [ref]$front) -or
+        $front -eq 0 -or $apps[0].Id -eq $front) {
+        [Console]::Out.WriteLine($identity)
+        exit 73
+    }
+    return $identity
+}
+$expected = $env:GAMEAI_EXPECTED_PS
+$expected = Confirm-Background
+$ps = [Runtime.InteropServices.Marshal]::GetActiveObject('Photoshop.Application')
+$null = Confirm-Background
 $ps.DoJavaScript($source)
 """
 
@@ -74,6 +87,60 @@ def capability_check(psd):
             ") throw Error('Photoshop ' + app.version + ' lacks required JSX APIs');\n")
 
 
+def _wait_background(pid):
+    """Observe foreground ownership without sending input or changing focus."""
+    import ctypes
+    user = ctypes.windll.user32
+    user.GetForegroundWindow.restype = ctypes.c_void_p
+
+    def foreground():
+        owner = ctypes.c_ulong()
+        user.GetWindowThreadProcessId(ctypes.c_void_p(user.GetForegroundWindow()),
+                                      ctypes.byref(owner))
+        return owner.value
+
+    _wait_stable(pid, foreground)
+
+
+def _wait_stable(pid, foreground):
+    since = None
+    while True:
+        owner = foreground()
+        now = time.monotonic()
+        if owner in (0, pid):
+            since = None
+        elif since is None:
+            since = now
+        elif now - since >= 1:
+            return
+        time.sleep(0.1)
+
+
+def _dispatch(cmd, source):
+    # Only exit 73 with a valid process identity is a pre-dispatch pause.
+    # Never replay a JSX call that failed, timed out or might already have run.
+    expected = ""
+    while True:
+        options = {}
+        if sys.platform == "win32":
+            options = dict(env=dict(os.environ, GAMEAI_EXPECTED_PS=expected),
+                           creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
+        result = subprocess.run(cmd, input=source, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace", timeout=130, **options)
+        if sys.platform != "win32" or result.returncode != 73:
+            return result
+        identity = result.stdout.strip()
+        pid, _, birth = identity.partition(":")
+        if not pid.isdecimal() or not birth.isdecimal() or (expected and identity != expected):
+            raise ValueError("Photoshop 进程身份异常，已停止派发")
+        expected = identity
+        print("Photoshop 正在前台或焦点暂不可用，已暂停。切到其他软件后会自动继续，无需回复。",
+              file=sys.stderr, flush=True)
+        _wait_background(int(pid))
+        print("Photoshop 已回到后台，正在恢复执行，发送前会再次检查。",
+              file=sys.stderr, flush=True)
+
+
 def run_jsx(script, *, psd=True):
     # JSX 只来自随技能安装的模板。路径经 JSON 编码，文件名和图层名不作为脚本执行。
     script = capability_check(psd) + script
@@ -87,8 +154,7 @@ def run_jsx(script, *, psd=True):
     else:
         raise ValueError("未验证：需要安装本地 Photoshop 的 macOS 或 Windows 桌面")
     try:
-        result = subprocess.run(cmd, input=stdin, capture_output=True, text=True,
-                                encoding="utf-8", errors="replace", timeout=130)
+        result = _dispatch(cmd, stdin)
     except subprocess.TimeoutExpired as exc:
         raise ValueError("Photoshop 静默任务超时，请检查编辑器中的弹窗和响应状态") from exc
     except OSError as exc:

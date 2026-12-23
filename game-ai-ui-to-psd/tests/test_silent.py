@@ -35,12 +35,42 @@ class SilentTests(unittest.TestCase):
 
     def test_foreground_reminder(self):
         blocked = subprocess.CompletedProcess([], 1, stderr="PHOTOSHOP_FOREGROUND")
-        for platform in ("darwin", "win32"):
+        for platform in ("darwin",):
             with self.subTest(platform=platform), patch.object(sys, "platform", platform), \
                     patch.object(silent.subprocess, "run", return_value=blocked) as run:
                 with self.assertRaisesRegex(ValueError, "正在前台.*保持 Photoshop 打开"):
                     silent.run_jsx("test", psd=False)
                 self.assertIn("PHOTOSHOP_FOREGROUND", run.call_args.args[0][-1])
+                run.assert_called_once()
+
+    def test_windows_auto_resume(self):
+        pause = subprocess.CompletedProcess([], 73, stdout="123:456", stderr="")
+        done = subprocess.CompletedProcess([], 0, stdout="OK", stderr="")
+        with patch.object(sys, "platform", "win32"), patch.object(
+                silent.subprocess, "run", side_effect=[pause, done]) as run, patch.object(
+                silent, "_wait_background") as wait, patch("builtins.print") as log:
+            self.assertEqual(silent.run_jsx("test"), "OK")
+            wait.assert_called_once_with(123)
+            self.assertEqual(log.call_count, 2)
+            self.assertIn("已暂停", log.call_args_list[0].args[0])
+            self.assertIn("恢复", log.call_args_list[1].args[0])
+            self.assertEqual(run.call_args.kwargs["env"]["GAMEAI_EXPECTED_PS"], "123:456")
+            self.assertEqual(run.call_args_list[0].kwargs["input"], run.call_args.kwargs["input"])
+
+    def test_stable_background(self):
+        with patch.object(silent.time, "sleep"), patch.object(
+                silent.time, "monotonic", side_effect=[0, 1000, 1000.9, 1001, 1002, 1003, 1004, 1005]):
+            owners = iter([123, 456, 456, 123, 456, 0, 456, 456])
+            silent._wait_stable(123, owners.__next__)
+            self.assertEqual(list(owners), [])
+
+    def test_windows_no_replay(self):
+        for code in (1, 73):
+            failure = subprocess.CompletedProcess([], code, stdout="invalid", stderr="JSX error")
+            with patch.object(sys, "platform", "win32"), patch.object(
+                    silent.subprocess, "run", return_value=failure) as run:
+                with self.assertRaises(ValueError):
+                    silent.run_jsx("test")
                 run.assert_called_once()
 
     def test_no_fallback(self):

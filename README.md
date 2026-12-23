@@ -38,7 +38,7 @@ photoshop_verify.jsx、本机 Photoshop 及自动化环境（macOS 的 osascript
 仅组件拆解运行 python3 game-ai-ui-component-breakdown/scripts/photoshop_silent.py --check component
 双 PSD 或 Spine 运行 python3 game-ai-ui-component-breakdown/scripts/photoshop_silent.py --check psd
 报告安装路径、版本、实际连接版本和接口检查结果。macOS 的 --check psd 会从已运行的正式版后台启动或复用同版本第二个专用进程，报告两个 PID。主进程可在前台，禁止回退到主进程。
-仅组件检查及 Windows 仍要求唯一后台实例。缺少日常实例、目标在前台或无法调用时保留安装，标明待验证。接口缺失时报告版本和错误。
+Windows 要求唯一存活实例，前台时自动等待，切到其他应用后自动恢复，两次状态变化均须提示，无需回复。macOS 独立组件检查要求唯一后台实例。缺少实例或无法调用时保留安装，标明待验证。接口缺失时报告版本和错误。
 仅安装主题重绘时跳过上述 Photoshop 检查。
 报告每项的安装路径、加载情况和缺少的运行环境。只做安装检查，不开始制作素材。
 ```
@@ -55,7 +55,7 @@ photoshop_verify.jsx、本机 Photoshop 及自动化环境（macOS 的 osascript
 ### 拆分 UI 组件
 
 ```text
-使用 $game-ai-ui-component-breakdown，拆分「签到活动.png」里的领取按钮、奖励底板、金币图标和进度条。如需 Photoshop 检查组件，默认静默执行，前台占用时暂停并在对话中提醒用户。
+使用 $game-ai-ui-component-breakdown，拆分「签到活动.png」里的领取按钮、奖励底板、金币图标和进度条。如需 Photoshop 检查组件，默认静默执行，Windows 前台占用时自动等待，切换应用后自动恢复，暂停和恢复时分别用黄色、绿色图标和独立一行的加粗文字提示我。
 按钮去掉文字，进度条分成完整空槽和 100% 填充条。保留原图的圆角、描边和光照方向。
 每件单独生成透明 PNG，放到「签到组件/」，附组件清单和各自的生成提示词。
 ```
