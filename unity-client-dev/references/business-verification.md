@@ -42,6 +42,7 @@ python -B -X utf8 "$toolsDir/lifecycle_probe.py" --owner UILingxiaoPavilionWin L
 
 ## 07 UI 与 Prefab
 
+
 ### Unity Prefab Parser MCP
 
 服务 `unity-prefab-parser` 使用 [luckynee/unity-prefab-parser-mcp 源码](https://github.com/luckynee/unity-prefab-parser-mcp.git)。`unity-prefab-parser-mcp` Skill 的安装来源见[首次使用流程](../SKILL.md)。两者独立检查，不能把服务仓库作为 Skill 目录安装。

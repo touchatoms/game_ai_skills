@@ -1,7 +1,10 @@
+
 """Inspect dependencies before checking or marking the nearest Unity project."""
+
 import argparse
 from pathlib import Path
 import sys
+
 
 import dependency_check
 
@@ -64,6 +67,7 @@ def ensure_binding(path, check):
 
 
 def main():
+
     """Keep the marker exit code independent of optional workflow availability."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path.cwd(), help="Unity 工程或其内部路径")
@@ -79,6 +83,7 @@ def main():
             dependency_install.install_missing(root)
         dependency_check.report(root)
         return ensure_binding(instruction_file(root), args.check)
+
     except (ValueError, OSError, RuntimeError) as error:
         parser.error(str(error))
 
